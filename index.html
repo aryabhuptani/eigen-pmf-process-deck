@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eigen Labs Evidence Maps + PMF Process</title>
+  <meta name="description" content="A short deck for introducing evidence maps and a weekly PMF process for Eigen Labs ventures.">
+  <style>
+    :root {
+      --labs-black: #000;
+      --labs-deep: #0b0711;
+      --labs-purple: #443fde;
+      --labs-purple-dark: #28257e;
+      --labs-green: #00ff85;
+      --labs-paper: #f5f5f7;
+      --labs-ice: #ebebef;
+      --labs-grey: #84889a;
+      --labs-slate: #48505b;
+      --black: #000;
+      --white: #fff;
+      --line: rgba(5, 5, 6, 0.18);
+      --shadow: 12px 12px 0 rgba(0, 0, 0, 0.16);
+      --shadow-purple: 12px 12px 0 var(--labs-purple);
+      --sans: Inter, Arial, Helvetica, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Neue Haas 55", Arial, Helvetica, sans-serif;
+      --mono: "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--labs-black); color: var(--black); }
+    body {
+      font-family: var(--sans);
+      overflow: hidden;
+      letter-spacing: 0;
+    }
+
+    .deck {
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+      background: var(--labs-black);
+    }
+
+    .slide {
+      display: none;
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      padding: 56px 72px 42px;
+      background: var(--labs-paper);
+      color: var(--black);
+      overflow: hidden;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(5,5,6,0.055) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(5,5,6,0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(135deg, rgba(0,0,0,0.68), transparent 72%);
+    }
+
+    .slide.active {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 26px;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dark {
+      background: var(--labs-black);
+      color: var(--white);
+    }
+
+    .dark::before {
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 62px 62px;
+      mask-image: linear-gradient(140deg, rgba(0,0,0,0.72), transparent 72%);
+    }
+
+    .ice { background: var(--labs-ice); }
+    .white { background: var(--white); }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--display);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      color: currentColor;
+      opacity: 0.72;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+
+    .brand-mark span {
+      display: block;
+      background: currentColor;
+    }
+
+    .dark .brand-mark span:nth-child(2),
+    .dark .brand-mark span:nth-child(3) {
+      background: var(--labs-green);
+    }
+
+    .kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 10px 12px;
+      border: 1px solid currentColor;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--display);
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .dark .kicker {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .kicker::before {
+      content: "▋";
+      padding-right: 8px;
+      color: var(--labs-purple);
+    }
+
+    .dark .kicker::before { color: var(--labs-green); }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-family: var(--display);
+      font-size: clamp(52px, 7vw, 96px);
+      line-height: 0.94;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      max-width: 1120px;
+    }
+
+    h2 {
+      font-family: var(--display);
+      font-size: clamp(38px, 4.5vw, 66px);
+      line-height: 1;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      max-width: 1120px;
+    }
+
+    h3 {
+      font-size: 21px;
+      line-height: 1.15;
+      margin: 0 0 12px;
+    }
+
+    .subtitle {
+      max-width: 930px;
+      margin-top: 24px;
+      color: color-mix(in srgb, currentColor 68%, transparent);
+      font-size: 24px;
+      line-height: 1.34;
+    }
+
+    .body {
+      width: 100%;
+      align-self: center;
+    }
+
+    .body.top { align-self: start; }
+
+    .big-line {
+      max-width: 1180px;
+      font-family: var(--display);
+      font-size: clamp(36px, 5vw, 74px);
+      line-height: 1.03;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .accent { color: var(--labs-green); }
+    .purple { color: var(--labs-purple); }
+    .muted { color: color-mix(in srgb, currentColor 60%, transparent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, 1fr); }
+    .grid.four { grid-template-columns: repeat(4, 1fr); }
+    .grid.auto { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+    .card {
+      min-height: 150px;
+      padding: 22px;
+      border: 1px solid var(--black);
+      border-radius: 0;
+      background: rgba(255,255,255,0.78);
+      box-shadow: var(--shadow);
+    }
+
+    .dark .card {
+      border-color: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-purple);
+    }
+
+    .card p, .card li {
+      color: color-mix(in srgb, currentColor 68%, transparent);
+      font-size: 17px;
+      line-height: 1.36;
+    }
+
+    .card.tight { min-height: 112px; }
+
+    ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.28;
+    }
+
+    li:last-child { margin-bottom: 0; }
+
+    .clean-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .clean-list li {
+      margin: 0;
+      padding: 16px 18px;
+      border-left: 8px solid var(--labs-purple);
+      background: rgba(255,255,255,0.68);
+      font-size: 24px;
+      line-height: 1.22;
+    }
+
+    .dark .clean-list li {
+      background: rgba(255,255,255,0.08);
+      border-left-color: var(--labs-green);
+    }
+
+    .quote {
+      padding: 28px;
+      border: 1px solid currentColor;
+      background: rgba(255,255,255,0.82);
+      box-shadow: var(--shadow);
+      font-size: clamp(26px, 3.6vw, 46px);
+      line-height: 1.14;
+      font-family: var(--display);
+      text-transform: uppercase;
+    }
+
+    .dark .quote {
+      background: rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-purple);
+    }
+
+    .quote.small {
+      font-family: var(--sans);
+      text-transform: none;
+      font-size: 24px;
+      line-height: 1.35;
+    }
+
+    .diagram {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .step {
+      position: relative;
+      min-height: 150px;
+      padding: 20px;
+      border: 1px solid var(--black);
+      background: var(--white);
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.12);
+    }
+
+    .step::after {
+      content: ">";
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      background: var(--labs-purple);
+      color: var(--white);
+      font-family: var(--mono);
+      font-weight: 800;
+      z-index: 2;
+    }
+
+    .step:last-child::after { content: ""; display: none; }
+
+    .dark .step {
+      border-color: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.08);
+      box-shadow: 8px 8px 0 var(--labs-purple);
+    }
+
+    .step .num {
+      display: inline-flex;
+      width: 30px;
+      height: 30px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      background: var(--labs-green);
+      color: var(--black);
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .step h3 { font-size: 20px; }
+    .step p { font-size: 16px; line-height: 1.34; color: color-mix(in srgb, currentColor 68%, transparent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid var(--black);
+      box-shadow: var(--shadow);
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid var(--black);
+      padding: 14px 14px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    th {
+      background: var(--labs-black);
+      color: var(--white);
+      font-family: var(--display);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    .table-large td { font-size: 16px; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .label {
+      display: inline-flex;
+      padding: 6px 9px;
+      margin-bottom: 12px;
+      background: var(--labs-purple);
+      color: var(--white);
+      font-family: var(--display);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .dark .label {
+      background: var(--labs-green);
+      color: var(--black);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 10px 12px;
+      border: 1px solid currentColor;
+      background: rgba(255,255,255,0.78);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .dark .pill {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      font-size: 12px;
+      color: color-mix(in srgb, currentColor 54%, transparent);
+      text-transform: uppercase;
+      font-family: var(--display);
+    }
+
+    .progress {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: rgba(255,255,255,0.18);
+      z-index: 40;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--labs-green);
+      transition: width 180ms ease;
+    }
+
+    .hud {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(0,0,0,0.66);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hud button {
+      width: 28px;
+      height: 28px;
+      border: 1px solid rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.08);
+      color: var(--white);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 16px;
+    }
+
+    .hud button:hover { background: var(--labs-purple); }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 1.36;
+    }
+
+    .source-list a {
+      color: currentColor;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 980px) {
+      .slide { padding: 34px 28px 34px; }
+      .grid, .grid.two, .grid.four, .diagram, .split { grid-template-columns: 1fr; }
+      .step::after { display: none; }
+      li { font-size: 18px; }
+      .clean-list li { font-size: 19px; }
+      .subtitle { font-size: 19px; }
+      table { box-shadow: none; }
+      th, td { font-size: 13px; padding: 10px; }
+    }
+
+    @media print {
+      body { overflow: visible; background: var(--white); }
+      .deck { height: auto; width: auto; background: var(--white); }
+      .slide {
+        display: grid !important;
+        position: relative;
+        page-break-after: always;
+        height: 100vh;
+        width: 100vw;
+      }
+      .hud, .progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Eigen Labs Evidence Maps and PMF Process slide deck">
+    <section class="slide dark active" data-title="Title">
+      <header>
+        <span class="kicker">Eigen Labs</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Venture Process</span>
+      </header>
+      <div class="body">
+        <h1>Evidence Maps + PMF Process</h1>
+        <p class="subtitle">A lightweight weekly operating loop for turning venture work into hypotheses, experiments, evidence, and decisions.</p>
+      </div>
+      <footer class="footer"><span>June 2026</span><span>V0 process proposal</span></footer>
+    </section>
+
+    <section class="slide white" data-title="About Me">
+      <header>
+        <span class="kicker">Intro</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Eigen Labs</span>
+      </header>
+      <div class="body">
+        <h1>About Me</h1>
+      </div>
+      <footer class="footer"><span>Context first</span><span>Then process</span></footer>
+    </section>
+
+    <section class="slide ice" data-title="Goals">
+      <header>
+        <span class="kicker">Goals</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> PMF Search</span>
+      </header>
+      <div class="body">
+        <div class="big-line">Before PMF, the main job is to learn <span class="purple">what product should exist.</span></div>
+        <p class="subtitle">This is about ambition with tighter learning loops, not about slowing teams down.</p>
+      </div>
+      <footer class="footer"><span>Build less blindly</span><span>Learn faster</span></footer>
+    </section>
+
+    <section class="slide" data-title="Failure Mode">
+      <header>
+        <span class="kicker">Why It Matters</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Risk</span>
+      </header>
+      <div class="body">
+        <div class="grid three">
+          <article class="card">
+            <h3>Polished But Unwanted</h3>
+            <p>The dangerous failure mode is spending months building something impressive that nobody meaningfully wants.</p>
+          </article>
+          <article class="card">
+            <h3>Internal Roadmaps</h3>
+            <p>Without evidence, the roadmap drifts toward opinions, excitement, and the loudest unresolved question.</p>
+          </article>
+          <article class="card">
+            <h3>Lost Speed</h3>
+            <p>The real cost is focus, clarity, and time. Engineering talent compounds only when pointed at the right problem.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>Impressive is not validated</span><span>Evidence decides what changes</span></footer>
+    </section>
+
+    <section class="slide dark" data-title="Startups Are Experiments">
+      <header>
+        <span class="kicker">Mental Model</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Startup != Company</span>
+      </header>
+      <div class="body">
+        <div class="quote">A startup is not a small company. It is a search process for a repeatable business model.</div>
+      </div>
+      <footer class="footer"><span>Search before execution</span><span>Lab discipline, venture speed</span></footer>
+    </section>
+
+    <section class="slide white" data-title="Search Requires">
+      <header>
+        <span class="kicker">Search Requires</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Empirical Work</span>
+      </header>
+      <div class="body">
+        <div class="diagram">
+          <article class="step">
+            <span class="num">1</span>
+            <h3>Hypotheses</h3>
+            <p>What must be true for this venture to work?</p>
+          </article>
+          <article class="step">
+            <span class="num">2</span>
+            <h3>Experiments</h3>
+            <p>What small test can change the team's next decision?</p>
+          </article>
+          <article class="step">
+            <span class="num">3</span>
+            <h3>Evidence</h3>
+            <p>What behavior did the team observe in the market?</p>
+          </article>
+          <article class="step">
+            <span class="num">4</span>
+            <h3>Decisions</h3>
+            <p>Continue, pivot, kill, or run the next test.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>Applied empirical work</span><span>Not roadmap theater</span></footer>
+    </section>
+
+    <section class="slide" data-title="What Is PMF">
+      <header>
+        <span class="kicker">PMF</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Pull</span>
+      </header>
+      <div class="body">
+        <h2>Product-market fit means the market starts pulling the product out of the team.</h2>
+        <p class="subtitle">A specific market urgently wants a specific product because it solves an important problem better than the alternatives.</p>
+      </div>
+      <footer class="footer"><span>Push is not enough</span><span>Pull is the signal</span></footer>
+    </section>
+
+    <section class="slide ice" data-title="No PMF / PMF">
+      <header>
+        <span class="kicker">Signals</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Before And After</span>
+      </header>
+      <div class="body split">
+        <article class="card">
+          <span class="label">No PMF</span>
+          <ul>
+            <li>Users are polite but do not come back.</li>
+            <li>Every sale requires founder heroics.</li>
+            <li>Launches create attention but not retention.</li>
+            <li>The team keeps adding features because the core problem is unclear.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="label">PMF Emerging</span>
+          <ul>
+            <li>A narrow segment loves the product.</li>
+            <li>Users are disappointed when they cannot use it.</li>
+            <li>Demand keeps growing without being forced.</li>
+            <li>Urgency appears: bugs, onboarding, reliability, scaling pain.</li>
+          </ul>
+        </article>
+      </div>
+      <footer class="footer"><span>Attention is not PMF</span><span>Repeated demand is closer</span></footer>
+    </section>
+
+    <section class="slide dark" data-title="The Machine">
+      <header>
+        <span class="kicker">The Machine</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Meta-Process</span>
+      </header>
+      <div class="body">
+        <div class="big-line">Every venture is building the <span class="accent">machine</span> for finding PMF, not just the current product.</div>
+        <p class="subtitle">Products will change. The learning process is what gets the team to the right answer.</p>
+      </div>
+      <footer class="footer"><span>Product solves user problem</span><span>Process solves product search</span></footer>
+    </section>
+
+    <section class="slide white" data-title="Weekly Loop">
+      <header>
+        <span class="kicker">Loop</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> 1-2 Weeks</span>
+      </header>
+      <div class="body">
+        <div class="diagram">
+          <article class="step">
+            <span class="num">1</span>
+            <h3>PMF Thesis</h3>
+            <p>Who has what problem, why now, and what behavior proves pull?</p>
+          </article>
+          <article class="step">
+            <span class="num">2</span>
+            <h3>Risky Hypothesis</h3>
+            <p>Pick the assumption most likely to break the venture.</p>
+          </article>
+          <article class="step">
+            <span class="num">3</span>
+            <h3>Small Experiment</h3>
+            <p>Run the fastest test that can produce a decision.</p>
+          </article>
+          <article class="step">
+            <span class="num">4</span>
+            <h3>Evidence</h3>
+            <p>Record the signal and decide what changes next.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>Continue / pivot / kill</span><span>Retro weekly</span></footer>
+    </section>
+
+    <section class="slide" data-title="PMF Thesis">
+      <header>
+        <span class="kicker">PMF Thesis</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> First Draft</span>
+      </header>
+      <div class="body">
+        <div class="quote small">I believe <strong>[specific customer]</strong> has <strong>[specific painful problem]</strong>, currently solves it by <strong>[current workaround]</strong>, and will adopt/pay for <strong>[specific solution]</strong> because <strong>[reason]</strong>. If true, the first strong signal should be <strong>[observable behavior]</strong>.</div>
+      </div>
+      <footer class="footer"><span>Customer specificity</span><span>Problem specificity</span></footer>
+    </section>
+
+    <section class="slide ice" data-title="Hypotheses">
+      <header>
+        <span class="kicker">Hypotheses</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Core Assumptions</span>
+      </header>
+      <div class="body">
+        <h2>A hypothesis is a falsifiable statement about a core assumption of the business.</h2>
+        <div class="pill-row" style="margin-top: 30px;">
+          <span class="pill">customer</span>
+          <span class="pill">problem</span>
+          <span class="pill">buyer</span>
+          <span class="pill">workflow</span>
+          <span class="pill">solution</span>
+          <span class="pill">distribution</span>
+          <span class="pill">retention</span>
+          <span class="pill">economics</span>
+          <span class="pill">technical feasibility</span>
+        </div>
+      </div>
+      <footer class="footer"><span>If it cannot fail, it is probably a belief</span><span>Beliefs should not silently become roadmap</span></footer>
+    </section>
+
+    <section class="slide white" data-title="Experiments">
+      <header>
+        <span class="kicker">Experiments</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Decision Tests</span>
+      </header>
+      <div class="body split">
+        <article class="card">
+          <span class="label">Good Experiments</span>
+          <ul>
+            <li>Small, fast, and tied to one important assumption.</li>
+            <li>Have a pass/fail bar with enough margin to avoid rationalizing.</li>
+            <li>Prefer real behavior over stated preference.</li>
+            <li>Produce a decision.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="label">Bad Experiments</span>
+          <ul>
+            <li>Build a full feature and hope usage explains it.</li>
+            <li>Ask friendly users whether it sounds good.</li>
+            <li>Track vanity metrics without a decision rule.</li>
+            <li>Run tests that cannot meaningfully fail.</li>
+          </ul>
+        </article>
+      </div>
+      <footer class="footer"><span>Mock up, show, ship small, measure</span><span>Then decide</span></footer>
+    </section>
+
+    <section class="slide" data-title="Startup Phases">
+      <header>
+        <span class="kicker">Phases</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Stage-Appropriate Work</span>
+      </header>
+      <div class="body top">
+        <table class="table-large">
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>Main question</th>
+              <th>Main work</th>
+              <th>Failure mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pre-product / discovery</td>
+              <td>Is this a real problem for a specific user?</td>
+              <td>Interviews, workflow maps, smoke tests, workarounds</td>
+              <td>Building before knowing the problem</td>
+            </tr>
+            <tr>
+              <td>POC / problem-solution fit</td>
+              <td>Can a small solution help one narrow segment?</td>
+              <td>Concierge tests, prototypes, first usage, first payment</td>
+              <td>Overbuilding the first version</td>
+            </tr>
+            <tr>
+              <td>PMF search</td>
+              <td>Can this become a product users repeatedly choose?</td>
+              <td>Weekly iteration, metrics, retention, pricing, distribution</td>
+              <td>Treating early interest as PMF</td>
+            </tr>
+            <tr>
+              <td>Post-PMF / growth</td>
+              <td>How do we scale what is working?</td>
+              <td>Growth, reliability, hiring, GTM, operations</td>
+              <td>Premature scaling before pull exists</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <footer class="footer"><span>Before PMF: get to PMF</span><span>After PMF: growth becomes dominant</span></footer>
+    </section>
+
+    <section class="slide dark" data-title="Pre-Product Discovery">
+      <header>
+        <span class="kicker">Discovery</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Problem First</span>
+      </header>
+      <div class="body">
+        <div class="grid two">
+          <article class="card">
+            <h3>Questions</h3>
+            <ul>
+              <li>Who exactly has this problem?</li>
+              <li>Which sub-problem is most painful?</li>
+              <li>How do users solve it today?</li>
+              <li>What gotchas show up repeatedly?</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Tests</h3>
+            <ul>
+              <li>Map current workflows.</li>
+              <li>Ask about recent concrete behavior.</li>
+              <li>Find workarounds and manual processes.</li>
+              <li>Run landing pages, waitlists, outreach, fake-door CTAs.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>Willingness to talk is signal</span><span>Concrete behavior is stronger</span></footer>
+    </section>
+
+    <section class="slide white" data-title="POCs">
+      <header>
+        <span class="kicker">POCs</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Do Things That Don't Scale</span>
+      </header>
+      <div class="body">
+        <h2>The first solution should be the simplest, fastest, most embarrassing thing that can test whether the team understands the problem.</h2>
+        <p class="subtitle">If users will not tolerate the rough version for the painful part of the problem, the problem may not be painful enough or the solution may be wrong.</p>
+      </div>
+      <footer class="footer"><span>POC, not polished MVP</span><span>48 hours beats 6 months</span></footer>
+    </section>
+
+    <section class="slide ice" data-title="POC Examples">
+      <header>
+        <span class="kicker">Examples</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Hack The First Version</span>
+      </header>
+      <div class="body">
+        <div class="grid four">
+          <article class="card tight">
+            <h3>Airbnb</h3>
+            <p>Founders rented out their own apartment before generalizing supply.</p>
+          </article>
+          <article class="card tight">
+            <h3>Uber</h3>
+            <p>Earliest rides were manually coordinated before generalized operations.</p>
+          </article>
+          <article class="card tight">
+            <h3>Marketplaces</h3>
+            <p>Validate one side manually before automating the full market.</p>
+          </article>
+          <article class="card tight">
+            <h3>Infra/API</h3>
+            <p>Use a thin backend swap, manual routing layer, or concierge integration.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>Solve the painful sub-problem</span><span>For one, two, five, ten users</span></footer>
+    </section>
+
+    <section class="slide" data-title="Product Type">
+      <header>
+        <span class="kicker">Product Type Matters</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> PMF Signals Differ</span>
+      </header>
+      <div class="body">
+        <div class="grid three">
+          <article class="card">
+            <h3>Consumer</h3>
+            <p>Harder to reason about from interviews. Retention and organic pull matter heavily.</p>
+          </article>
+          <article class="card">
+            <h3>B2B</h3>
+            <p>Buyers can often describe problems, budgets, workflows, alternatives, and willingness to pay.</p>
+          </article>
+          <article class="card">
+            <h3>Developer / Infra</h3>
+            <p>Often validates through correctness, price, performance, reliability, integration cost, and replacement of a known workflow.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>The map should fit the venture</span><span>Same discipline, different signals</span></footer>
+    </section>
+
+    <section class="slide dark" data-title="Problem-Solution To PMF">
+      <header>
+        <span class="kicker">Transition</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Fit</span>
+      </header>
+      <div class="body split">
+        <article class="card">
+          <span class="label">Problem-Solution Fit</span>
+          <p>A real problem exists and a rough solution helps at least one narrow segment.</p>
+        </article>
+        <article class="card">
+          <span class="label">Product-Market Fit</span>
+          <p>The product becomes the best solution for a meaningful segment and the market starts pulling it.</p>
+        </article>
+      </div>
+      <footer class="footer"><span>Experiments do not stop after the POC</span><span>They become the product process</span></footer>
+    </section>
+
+    <section class="slide white" data-title="Measuring PMF">
+      <header>
+        <span class="kicker">Measurement</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Leading Indicators</span>
+      </header>
+      <div class="body">
+        <div class="grid two">
+          <article class="card">
+            <h3>Qualitative</h3>
+            <ul>
+              <li>Pull: users ask for access, fixes, features, or expansion.</li>
+              <li>Disappointment: users would be very disappointed if it disappeared.</li>
+              <li>Urgency: users change behavior, not just opinions.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Quantitative</h3>
+            <ul>
+              <li>Retention, usage intensity, and willingness to pay.</li>
+              <li>NPS or PMF survey signals once real users exist.</li>
+              <li>Core metric growth caused by user pull.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>PMF is obvious in hindsight</span><span>Teams still need leading indicators</span></footer>
+    </section>
+
+    <section class="slide ice" data-title="Core Metric">
+      <header>
+        <span class="kicker">Core Metric</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> One Number</span>
+      </header>
+      <div class="body">
+        <ul class="clean-list">
+          <li>The core metric must be venture-specific and a single number.</li>
+          <li>Every hypothesis should connect to how it affects that number.</li>
+          <li>Every venture should look at it weekly, ideally daily.</li>
+        </ul>
+      </div>
+      <footer class="footer"><span>No shared metric, no shared definition of progress</span><span>Choose carefully</span></footer>
+    </section>
+
+    <section class="slide" data-title="Superhuman Engine">
+      <header>
+        <span class="kicker">PMF Engine</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Superhuman</span>
+      </header>
+      <div class="body">
+        <div class="diagram">
+          <article class="step">
+            <span class="num">1</span>
+            <h3>Ask</h3>
+            <p>How would you feel if you could no longer use this product?</p>
+          </article>
+          <article class="step">
+            <span class="num">2</span>
+            <h3>Segment</h3>
+            <p>Focus on users who answer "very disappointed."</p>
+          </article>
+          <article class="step">
+            <span class="num">3</span>
+            <h3>Double Down</h3>
+            <p>Spend heavily on what those users love.</p>
+          </article>
+          <article class="step">
+            <span class="num">4</span>
+            <h3>Iterate</h3>
+            <p>Use adjacent feedback to remove blockers and repeat.</p>
+          </article>
+        </div>
+      </div>
+      <footer class="footer"><span>Useful after real users exist</span><span>Still begins with problem validation</span></footer>
+    </section>
+
+    <section class="slide dark" data-title="Weekly Product Process">
+      <header>
+        <span class="kicker">Weekly Process</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Operating Surface</span>
+      </header>
+      <div class="body">
+        <ul class="clean-list">
+          <li>Review the evidence map and core metric.</li>
+          <li>Mark experiments as pass, fail, mixed, or inconclusive.</li>
+          <li>Decide what changes in product, positioning, distribution, or resourcing.</li>
+          <li>Choose the next 1-3 experiments.</li>
+          <li>Retro the process itself: what helped learning, what slowed it down, what changes next week?</li>
+        </ul>
+      </div>
+      <footer class="footer"><span>Compounding learning speed</span><span>Not process theater</span></footer>
+    </section>
+
+    <section class="slide white" data-title="Evidence Map">
+      <header>
+        <span class="kicker">Evidence Map</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> V0</span>
+      </header>
+      <div class="body top">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Area</th>
+              <th>Hypothesis</th>
+              <th>Evidence / links</th>
+              <th>Experiment / test</th>
+              <th>Result</th>
+              <th>Signal</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>H-01</td>
+              <td>Problem</td>
+              <td>Target users have a frequent painful workflow bottleneck.</td>
+              <td>Interview notes, logs, support threads.</td>
+              <td>10 interviews focused on recent behavior.</td>
+              <td>7/10 describe same bottleneck unprompted.</td>
+              <td>Pass</td>
+              <td>Continue</td>
+            </tr>
+            <tr>
+              <td>H-02</td>
+              <td>Distribution</td>
+              <td>Qualified users will respond to direct outreach.</td>
+              <td>Lead list, email responses.</td>
+              <td>100 targeted emails with one clear CTA.</td>
+              <td>8 calls booked, 3 strong fits.</td>
+              <td>Mixed</td>
+              <td>Refine</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="subtitle">One canonical table: assumption, test, evidence, signal, status.</p>
+      </div>
+      <footer class="footer"><span>Small by design</span><span>Iterate the template weekly</span></footer>
+    </section>
+
+    <section class="slide ice" data-title="First Ask">
+      <header>
+        <span class="kicker">First Ask</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Next All Hands</span>
+      </header>
+      <div class="body">
+        <h2>Each venture lead fills out a first evidence map before the next all hands.</h2>
+        <p class="subtitle">Five minutes per venture: PMF thesis, core metric, top hypotheses, evidence already known, and next 1-3 experiments.</p>
+      </div>
+      <footer class="footer"><span>Target: 17 June</span><span>First map, not perfect map</span></footer>
+    </section>
+
+    <section class="slide dark" data-title="Close">
+      <header>
+        <span class="kicker">Close</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Learning Loop</span>
+      </header>
+      <div class="body">
+        <div class="big-line">The goal is not to slow teams down. The goal is to make learning <span class="accent">explicit and actionable.</span></div>
+        <p class="subtitle">Use AI aggressively to fill maps, design tests, gather evidence, and compress the loop.</p>
+      </div>
+      <footer class="footer"><span>State assumption</span><span>Test assumption</span><span>Decide what changes</span></footer>
+    </section>
+
+    <section class="slide white" data-title="Q&A">
+      <header>
+        <span class="kicker">Q&A</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> Discussion</span>
+      </header>
+      <div class="body">
+        <ul class="clean-list">
+          <li>What feels unclear or too heavy?</li>
+          <li>Which parts fit your venture immediately?</li>
+          <li>Which hypotheses are hardest to test?</li>
+          <li>What evidence already exists?</li>
+          <li>What is one experiment your venture can run this week?</li>
+        </ul>
+      </div>
+      <footer class="footer"><span>15 minutes</span><span>End early if done</span></footer>
+    </section>
+
+    <section class="slide" data-title="Sources">
+      <header>
+        <span class="kicker">Sources</span>
+        <span class="brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span> References</span>
+      </header>
+      <div class="body top">
+        <div class="source-list">
+          <a href="https://www.ycombinator.com/library/5z-the-real-product-market-fit">YC: The Real Product-Market Fit</a>
+          <a href="https://www.ycombinator.com/library/7V-how-to-find-product-market-fit">YC: How to Find Product-Market Fit</a>
+          <a href="https://www.ycombinator.com/library/4D-yc-s-essential-startup-advice">YC: Essential Startup Advice</a>
+          <a href="https://steveblank.com/2010/01/14/a-startup-is-not-a-smaller-version-of-a-large-company/">Steve Blank: A Startup Is Not a Smaller Version of a Large Company</a>
+          <a href="https://steveblank.com/2010/01/25/whats-a-startup-first-principles/">Steve Blank: What's a Startup? First Principles</a>
+          <a href="https://www.oreilly.com/library/view/the-startup-owners/9781119690689/c04.xhtml">The Startup Owner's Manual: Customer Discovery</a>
+          <a href="https://review.firstround.com/how-superhuman-built-an-engine-to-find-product-market-fit/">First Round Review: How Superhuman Built an Engine to Find Product-Market Fit</a>
+        </div>
+      </div>
+      <footer class="footer"><span>Appendix</span><span>Use if needed</span></footer>
+    </section>
+  </main>
+
+  <div class="hud" aria-label="Slide controls">
+    <button type="button" data-prev aria-label="Previous slide">‹</button>
+    <span><span data-current>1</span>/<span data-total>1</span></span>
+    <button type="button" data-next aria-label="Next slide">›</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const currentEl = document.querySelector("[data-current]");
+    const totalEl = document.querySelector("[data-total]");
+    const progressEl = document.querySelector("[data-progress]");
+    let index = 0;
+
+    function clamp(value) {
+      return Math.max(0, Math.min(slides.length - 1, value));
+    }
+
+    function show(nextIndex, updateHash = true) {
+      index = clamp(nextIndex);
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("active", i === index);
+      });
+      currentEl.textContent = String(index + 1);
+      totalEl.textContent = String(slides.length);
+      progressEl.style.width = `${((index + 1) / slides.length) * 100}%`;
+      if (updateHash) {
+        history.replaceState(null, "", `#${index + 1}`);
+      }
+    }
+
+    function fromHash() {
+      const raw = window.location.hash.replace("#", "");
+      const parsed = Number.parseInt(raw, 10);
+      if (!Number.isNaN(parsed)) show(parsed - 1, false);
+    }
+
+    document.querySelector("[data-prev]").addEventListener("click", () => show(index - 1));
+    document.querySelector("[data-next]").addEventListener("click", () => show(index + 1));
+    window.addEventListener("hashchange", fromHash);
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+        event.preventDefault();
+        show(index + 1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        show(index - 1);
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        show(0);
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        show(slides.length - 1);
+      }
+    });
+
+    totalEl.textContent = String(slides.length);
+    fromHash();
+    show(index, false);
+  </script>
+</body>
+</html>
